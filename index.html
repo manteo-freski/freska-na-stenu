@@ -99,7 +99,7 @@
         a.parentNode.insertBefore(k,a)
     })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=114836853', 'ym');
 
-    ym(114836853, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+    ym(114836853, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true, triggerEvent:true});
   </script>
   <noscript><div><img src="https://mc.yandex.ru/watch/114836853" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
   <!-- /Yandex.Metrika counter -->
@@ -794,13 +794,30 @@
   </script>
 
   <!-- Диагностика установки счётчика: активна только при ?_ym_debug=1 или ?_ym_status-check=... в адресе.
-       Обычному посетителю ничего не показывает. -->
+       Обычному посетителю ничего не показывает. Сигналы: загрузился ли tag.js, отправлен ли реальный хит на mc.yandex.ru/watch/,
+       пришло ли событие готовности yacounter114836853inited, создан ли объект yaCounter114836853. -->
   <script>
     (function () {
       var q = location.search;
       if (q.indexOf("_ym_debug") === -1 && q.indexOf("_ym_status-check") === -1) { return; }
       var ID = 114836853;
       var box = null;
+
+      // 1) факт отправки хита: следим за сетевыми запросами счётчика
+      window.__ymHits = 0;
+      try {
+        var po = new PerformanceObserver(function (list) {
+          list.getEntries().forEach(function (en) {
+            if (en.name && en.name.indexOf("mc.yandex.ru/watch/" + ID) !== -1) { window.__ymHits++; }
+          });
+        });
+        po.observe({ entryTypes: ["resource"] });
+      } catch (e) {}
+
+      // 2) событие готовности счётчика (требует triggerEvent:true в init)
+      window.__ymInited = false;
+      document.addEventListener("yacounter" + ID + "inited", function () { window.__ymInited = true; });
+
       function paint(lines) {
         if (!box) {
           box = document.createElement("div");
@@ -808,22 +825,30 @@
           box.style.cssText = "position:fixed;left:12px;right:12px;top:12px;z-index:2147483647;padding:12px 16px;border:1px solid #7C2D26;border-radius:10px;background:#FAF7F2;color:#231F1C;font:14px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif";
           document.body.appendChild(box);
         }
-        box.textContent = lines.join(" · ");
+        box.textContent = lines.join("  |  ");
       }
       function probe(round) {
-        var tag = window.__ymTagLoaded ? "загружен" : (window.__ymTagFailed ? "ОТКЛОНЁН (ошибка загрузки)" : "не дошёл");
-        var counter = window["yaCounter" + ID] ? "да" : "нет";
+        var tag = window.__ymTagLoaded ? "загружен" : (window.__ymTagFailed ? "ОТКЛОНЁН" : "не дошёл");
+        var hits = window.__ymHits;
+        var inited = window.__ymInited ? "да" : "нет";
+        var obj = window["yaCounter" + ID] ? "да" : "нет";
+        var verdict;
+        if (hits > 0) verdict = "СЧЁТЧИК РАБОТАЕТ: хиты отправляются (" + hits + ")";
+        else if (tag === "ОТКЛОНЁН" || tag === "не дошёл") verdict = "таг не загрузился: блокировщик рекламы / правило фильтрации / restricted storage";
+        else verdict = "tag.js есть, хитов нет — init не завершился: смотри консоль (F12) на ошибку и блокировку запросов к mc.yandex.ru";
         paint([
-          "Метрика #" + ID + " · проверка " + round,
+          "Метрика #" + ID + " · замер " + round,
           "tag.js: " + tag,
-          "yaCounter" + ID + ": " + counter,
-          (window.__ymTagLoaded && window["yaCounter" + ID]) ? "счётчик работает" : "если tag.js «отклонён» или «не дошёл» — в браузере блокировщик рекламы / защитник, либо ограничены third-party cookies"
+          "хитов watch: " + hits,
+          "yacounter" + ID + "inited: " + inited,
+          "объект yaCounter" + ID + ": " + obj,
+          verdict
         ]);
-        try { console.info("[Метрика]", tag, "| yaCounter" + ID + ":", counter); } catch (e) {}
+        try { console.info("[Метрика]", { tag: tag, hits: hits, inited: window.__ymInited, object: !!window["yaCounter" + ID] }); } catch (e) {}
       }
       if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", function () { probe(1); }); } else { probe(1); }
       setTimeout(function () { probe(2); }, 3000);
-      setTimeout(function () { probe(3); }, 7000);
+      setTimeout(function () { probe(3); }, 8000);
     })();
   </script>
 
