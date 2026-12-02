@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- favicon: инлайновый SVG, отдельного запроса нет; закрывает 404 на /favicon.ico -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%237C2D26'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='34' font-weight='700' fill='%23FAF7F2' text-anchor='middle'%3E%D0%9C%3C/text%3E%3C/svg%3E">
   <!-- SEO: Primary keyword "фреска на стену" in title and meta description -->
   <title>Фреска на стену на заказ в Москве и области — производство и наклеивание с 2013 года</title>
   <meta name="description" content="Изготовление и наклеивание фресок на стену, панно, барельефов, картин-фресок на подрамнике, фотообоев по размерам и фальш-окон. Бесплатная цветопроба, образцы, срок от 3 рабочих дней.">
@@ -549,16 +551,15 @@
             <textarea id="client-note" name="message" rows="3" placeholder="Например: фреска на стену в гостиную, ширина 3,2 м, высота 2,6 м, г. Одинцово (Московская область)"></textarea>
           </div>
 
-          <div class="field">
-            <label for="client-files">Прикрепить фото стены или картинку (до 20 МБ всего)</label>
-            <input
-              type="file"
-              id="client-files"
-              name="attachment"
-              multiple
-              accept=".jpg,.jpeg,.png,.webp,.heic,.pdf,.doc,.docx,.xls,.xlsx,.txt,image/jpeg,image/png,image/webp,image/heic,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain"
-            >
-            <p class="field-hint" id="file-summary">Форматы: JPG, PNG, WebP, HEIC, PDF, DOC/DOCX, XLS/XLSX, TXT. Общий объём — до 20 МБ.</p>
+          <!-- Файлы к заявке не прикладываем: приём вложений у Web3Forms — платная функция (PRO),
+               default-загрузчик — один файл до 5 МБ. Фото стены и картинку-идею клиент несёт в мессенджеры. -->
+          <div class="field messenger-block">
+            <p class="field-title">Есть фото стены или картинка-идея?</p>
+            <p class="field-hint">Пришлите их в WhatsApp или Telegram — так быстрее, качество не режется, а заявка на сайте остаётся простой: имя и телефон.</p>
+            <div class="messenger-pair">
+              <a class="btn btn-secondary" href="https://wa.me/79030133669" target="_blank" rel="noopener noreferrer">Фото в WhatsApp</a>
+              <a class="btn btn-secondary" href="https://t.me/+79030133669" target="_blank" rel="noopener noreferrer">Фото в Telegram</a>
+            </div>
           </div>
 
           <button type="submit" class="btn btn-primary btn-full" id="submit-btn">Жду звонка мастера</button>
@@ -640,55 +641,16 @@
         });
       }
 
-      // 3. Lead form: file validation (<= 20 MB total) & Web3Forms submission.
-      // Fallback = phone / WhatsApp / Telegram. Email is intentionally NOT placed in the page source (anti-harvest).
+      // 3. Lead form: Web3Forms submission (JSON, без вложений).
+      // Вложения не отправляем принципиально: приём файлов у Web3Forms — платная функция (PRO),
+      // а на бесплатном ключе сервер отвечает 413 и браузер не может прочитать ответ (нет CORS-заголовка).
+      // Фото клиент несёт в WhatsApp/Telegram (блок в форме). Резерв = телефон. Email в исходник не вставляем (анти-сбор).
       var ACCESS_KEY = '7f30e9f1-c91f-4b30-8ece-4a29c9e1bc4e';
 
-      var MAX_BYTES = 20 * 1024 * 1024; // 20 MB total
-      var ALLOWED_EXT = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'pdf', 'doc', 'docx', 'xls', 'xlsx', 'txt'];
-
       var form = document.getElementById('consultation-form');
-      var fileInput = document.getElementById('client-files');
-      var fileSummary = document.getElementById('file-summary');
       var statusEl = document.getElementById('form-status');
       var submitBtn = document.getElementById('submit-btn');
       if (!form || !statusEl || !submitBtn) return;
-
-      function validateFiles(files) {
-        if (!files || !files.length) return { ok: true, total: 0, names: [] };
-        var total = 0;
-        var names = [];
-        for (var i = 0; i < files.length; i++) {
-          var f = files[i];
-          var ext = (f.name.split('.').pop() || '').toLowerCase();
-          if (ALLOWED_EXT.indexOf(ext) === -1) {
-            return { ok: false, error: 'Файл «' + f.name + '» не поддерживается. Выберите фото (JPG, PNG, WebP, HEIC) или документ (PDF, DOC, XLS, TXT).' };
-          }
-          total += f.size;
-          names.push(f.name);
-        }
-        if (total > MAX_BYTES) {
-          return { ok: false, error: 'Суммарный размер файлов превышает 20 МБ (' + (total / 1048576).toFixed(1) + ' МБ). Уменьшите размер или уберите часть файлов.' };
-        }
-        return { ok: true, total: total, names: names };
-      }
-
-      if (fileInput && fileSummary) {
-        fileInput.addEventListener('change', function () {
-          var check = validateFiles(fileInput.files);
-          if (!check.ok) {
-            fileSummary.textContent = check.error;
-            fileSummary.classList.add('is-error-text');
-            fileInput.value = '';
-          } else if (check.names.length) {
-            fileSummary.textContent = 'Выбрано файлов: ' + check.names.length + ' (' + (check.total / 1048576).toFixed(1) + ' МБ из 20 МБ)';
-            fileSummary.classList.remove('is-error-text');
-          } else {
-            fileSummary.textContent = 'Форматы: JPG, PNG, WebP, HEIC, PDF, DOC/DOCX, XLS/XLSX, TXT. Общий объём — до 20 МБ.';
-            fileSummary.classList.remove('is-error-text');
-          }
-        });
-      }
 
       function setStatus(message, type, mailtoHref) {
         statusEl.textContent = '';
@@ -713,7 +675,6 @@
         var phone = form.elements.phone.value.trim();
         var message = form.elements.message.value.trim();
         var botcheck = form.elements.botcheck.value.trim();
-        var files = fileInput ? fileInput.files : [];
 
         if (botcheck) {
           setStatus('Спасибо! Заявка принята.', 'success');
@@ -722,12 +683,6 @@
         }
         if (!name || phone.length < 7) {
           setStatus('Пожалуйста, укажите ваше имя и номер телефона для связи.', 'error');
-          return;
-        }
-
-        var fileCheck = validateFiles(files);
-        if (!fileCheck.ok) {
-          setStatus(fileCheck.error, 'error');
           return;
         }
 
@@ -741,40 +696,32 @@
         submitBtn.textContent = 'Отправляем...';
 
         try {
-          var response;
-          if (files.length) {
-            var fd = new FormData();
-            fd.append('access_key', ACCESS_KEY);
-            fd.append('subject', '🟠🟠🟠 Новая заявка с Manteo: фреска на стену');
-            fd.append('name', name);
-            fd.append('phone', phone);
-            fd.append('message', message || 'Запрос звонка и расчёта');
-            for (var i = 0; i < files.length; i++) {
-              fd.append('attachment', files[i]);
-            }
-            response = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: fd });
-          } else {
-            response = await fetch('https://api.web3forms.com/submit', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-              body: JSON.stringify({
-                access_key: ACCESS_KEY,
-                subject: '🟠🟠🟠 Новая заявка с Manteo: фреска на стену',
-                name: name,
-                phone: phone,
-                message: message || 'Запрос звонка и расчёта',
-                botcheck: ''
-              })
-            });
-          }
-          var data = await response.json();
-          if (response.ok && data.success) {
+          var response = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({
+              access_key: ACCESS_KEY,
+              subject: '🟠🟠🟠 Новая заявка с Manteo: фреска на стену',
+              name: name,
+              phone: phone,
+              message: message || 'Запрос звонка и расчёта',
+              botcheck: ''
+            })
+          });
+          var data = null;
+          try { data = await response.json(); } catch (parseErr) {}
+          if (response.ok && data && data.success) {
             setStatus('Спасибо, ' + name + '! Заявка отправлена. Менеджер перезвонит вам в ближайшее рабочее время.', 'success');
             form.reset();
             try { ym(114836853, 'reachGoal', 'form_sent'); } catch (e) {}
-            if (fileSummary) fileSummary.textContent = 'Форматы: JPG, PNG, WebP, HEIC, PDF, DOC/DOCX, XLS/XLSX, TXT. Общий объём — до 20 МБ.';
           } else {
-            throw new Error('Submission rejected');
+            var code = response.status;
+            var why = code === 403 ? 'Сервер защиты формы отклонил запрос.'
+                    : code === 413 ? 'Запрос получился слишком большим — вложения к заявке не принимаются.'
+                    : code === 429 ? 'Превышен почасовой лимит заявок формы.'
+                    : code === 0 ? 'Сетевой запрос не прошёл (блокировщик браузера или фильтр).'
+                    : 'Форма не ответила (код ' + code + ').';
+            setStatus(why + ' Позвоните или пришлите фото в WhatsApp/Telegram — обработаем вручную.', 'error', contactHref());
           }
         } catch (err) {
           setStatus('Не удалось отправить форму автоматически. Позвоните нам или пришлите фото в WhatsApp/Telegram.', 'error', contactHref());

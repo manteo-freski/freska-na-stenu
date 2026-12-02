@@ -1026,3 +1026,17 @@ p {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Блок «фото в мессенджеры» вместо загрузки файлов в форму */
+.messenger-block .field-title {
+  margin: 0 0 0.25rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.messenger-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.55rem;
+}
