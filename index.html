@@ -799,7 +799,8 @@
   <script>
     (function () {
       var q = location.search;
-      if (q.indexOf("_ym_debug") === -1 && q.indexOf("_ym_status-check") === -1) { return; }
+      // Триггеры: метричные (_ym_debug / _ym_status-check) и собственный lead-check=1 — работает даже если отладчик Яндекса в браузере не поднимается
+      if (q.indexOf("_ym_debug") === -1 && q.indexOf("_ym_status-check") === -1 && q.indexOf("lead-check") === -1) { return; }
       var ID = 114836853;
       var box = null;
 
@@ -837,7 +838,7 @@
         else if (tag === "ОТКЛОНЁН" || tag === "не дошёл") verdict = "таг не загрузился: блокировщик рекламы / правило фильтрации / restricted storage";
         else verdict = "tag.js есть, хитов нет — init не завершился: смотри консоль (F12) на ошибку и блокировку запросов к mc.yandex.ru";
         paint([
-          "Метрика #" + ID + " · замер " + round,
+          "Метрика #" + ID + " · замер " + round + (q.indexOf("lead-check") !== -1 ? " (lead-check=1, отладчик Яндекса не задействован)" : ""),
           "tag.js: " + tag,
           "хитов watch: " + hits,
           "yacounter" + ID + "inited: " + inited,
