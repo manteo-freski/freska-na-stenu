@@ -728,7 +728,8 @@
           return;
         }
 
-        if (ACCESS_KEY === '7f30e9f1-c91f-4b30-8ece-4a29c9e1bc4e') {
+        // Ключ подставлен реальным: фолбэк включается только если ACCESS_KEY снова стал заглушкой
+        if (ACCESS_KEY === 'UNSET_KEY_REPLACE_ME') {
           setStatus('Форма временно не работает. Позвоните нам или пришлите фото в WhatsApp/Telegram — обработаем вручную.', 'error', contactHref());
           return;
         }
@@ -767,6 +768,7 @@
           if (response.ok && data.success) {
             setStatus('Спасибо, ' + name + '! Заявка отправлена. Менеджер перезвонит вам в ближайшее рабочее время.', 'success');
             form.reset();
+            try { ym(114836853, 'reachGoal', 'form_sent'); } catch (e) {}
             if (fileSummary) fileSummary.textContent = 'Форматы: JPG, PNG, WebP, HEIC, PDF, DOC/DOCX, XLS/XLSX, TXT. Общий объём — до 20 МБ.';
           } else {
             throw new Error('Submission rejected');
@@ -777,6 +779,13 @@
           submitBtn.disabled = false;
           submitBtn.textContent = 'Жду звонка мастера';
         }
+      });
+
+      // Цели Метрики: клики по телефону и мессенджерам (резервный путь заявки и сигнал для вебвизора)
+      document.addEventListener('click', function (event) {
+        var link = event.target && event.target.closest ? event.target.closest('a[href^="tel:"], a[href*="wa.me"], a[href*="t.me"]') : null;
+        if (!link) return;
+        try { ym(114836853, 'reachGoal', 'contact_click'); } catch (e) {}
       });
     })();
   </script>
