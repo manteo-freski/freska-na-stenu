@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://teomanmanteo27.github.io/freska-na-stenu/sitemap.xml
+Sitemap: https://manteo-freski.github.io/freska-na-stenu/sitemap.xml
