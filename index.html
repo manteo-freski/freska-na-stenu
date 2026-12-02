@@ -93,7 +93,10 @@
         m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
         m[i].l=1*new Date();
         for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r;
+        k.onload=function(){window.__ymTagLoaded=true;};
+        k.onerror=function(){window.__ymTagFailed=true;};
+        a.parentNode.insertBefore(k,a)
     })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=114836853', 'ym');
 
     ym(114836853, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
@@ -787,6 +790,40 @@
         if (!link) return;
         try { ym(114836853, 'reachGoal', 'contact_click'); } catch (e) {}
       });
+    })();
+  </script>
+
+  <!-- Диагностика установки счётчика: активна только при ?_ym_debug=1 или ?_ym_status-check=... в адресе.
+       Обычному посетителю ничего не показывает. -->
+  <script>
+    (function () {
+      var q = location.search;
+      if (q.indexOf("_ym_debug") === -1 && q.indexOf("_ym_status-check") === -1) { return; }
+      var ID = 114836853;
+      var box = null;
+      function paint(lines) {
+        if (!box) {
+          box = document.createElement("div");
+          box.setAttribute("role", "status");
+          box.style.cssText = "position:fixed;left:12px;right:12px;top:12px;z-index:2147483647;padding:12px 16px;border:1px solid #7C2D26;border-radius:10px;background:#FAF7F2;color:#231F1C;font:14px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif";
+          document.body.appendChild(box);
+        }
+        box.textContent = lines.join(" · ");
+      }
+      function probe(round) {
+        var tag = window.__ymTagLoaded ? "загружен" : (window.__ymTagFailed ? "ОТКЛОНЁН (ошибка загрузки)" : "не дошёл");
+        var counter = window["yaCounter" + ID] ? "да" : "нет";
+        paint([
+          "Метрика #" + ID + " · проверка " + round,
+          "tag.js: " + tag,
+          "yaCounter" + ID + ": " + counter,
+          (window.__ymTagLoaded && window["yaCounter" + ID]) ? "счётчик работает" : "если tag.js «отклонён» или «не дошёл» — в браузере блокировщик рекламы / защитник, либо ограничены third-party cookies"
+        ]);
+        try { console.info("[Метрика]", tag, "| yaCounter" + ID + ":", counter); } catch (e) {}
+      }
+      if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", function () { probe(1); }); } else { probe(1); }
+      setTimeout(function () { probe(2); }, 3000);
+      setTimeout(function () { probe(3); }, 7000);
     })();
   </script>
 
