@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://manteo-freski.github.io/freska-na-stenu/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://manteo-freski.github.io/freska-na-stenu/img/viz-3-a-1800.webp</image:loc>
+      <image:title>Визуализация Manteo №1: интерьер с пейзажной фреской, стало</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://manteo-freski.github.io/freska-na-stenu/img/viz-3-b-1800.webp</image:loc>
+      <image:title>Визуализация Manteo №1: тот же интерьер до фрески, было</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://manteo-freski.github.io/freska-na-stenu/img/viz-1-a-1800.webp</image:loc>
+      <image:title>Визуализация Manteo №2: пейзажная фреска в широком формате, стало</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://manteo-freski.github.io/freska-na-stenu/img/viz-2-a-1800.webp</image:loc>
+      <image:title>Визуализация Manteo №3: пейзажный сюжет, стало</image:title>
+    </image:image>
+  </url>
+  <url><loc>https://manteo-freski.github.io/freska-na-stenu/policy.html</loc><lastmod>2026-12-03</lastmod><priority>0.4</priority></url>
+  <url><loc>https://manteo-freski.github.io/freska-na-stenu/consent.html</loc><lastmod>2026-12-03</lastmod><priority>0.4</priority></url>
+  <url><loc>https://manteo-freski.github.io/freska-na-stenu/terms.html</loc><lastmod>2026-12-03</lastmod><priority>0.3</priority></url>
+</urlset>
